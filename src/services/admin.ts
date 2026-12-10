@@ -210,6 +210,10 @@ export interface AuditTowerTmpListItem {
   reviewerId: string;
   reviewerName: string;
   reviewTime: string;
+  author_verify_status?: number | string;
+  author_verify_label?: string;
+  author_verify_hard?: string;
+  author_verify_ending?: string;
 }
 
 export interface AuditTowerTmpListResponse extends BaseResponse {

@@ -121,6 +121,9 @@ export interface releaseTowerRequest {
   competition?: string;
   text?: string;
   tag?: string;
+  saveId?: string;
+  /** 可选作者验证录像；与主站预填冲突时以测试区本次为准 */
+  route?: File;
 }
 
 interface releaseTowerResponse extends BaseResponse {

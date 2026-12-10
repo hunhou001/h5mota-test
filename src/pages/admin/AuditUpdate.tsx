@@ -28,6 +28,29 @@ import { formatH5motaTmpSize, H5MOTA_ORIGIN } from "@/services/up2cos";
 import { getAxiosErrorHttpStatus } from "@/services/utils";
 import styles from "./auditUpdate.module.less";
 
+const authorVerifyIcon = (status: number | string | undefined) => {
+  const n = Number(status);
+  if (n !== 2 && n !== 3) return null;
+  const ok = n === 2;
+  return (
+    <span
+      aria-hidden
+      style={{
+        display: "inline-block",
+        width: 16,
+        height: 16,
+        marginRight: 4,
+        verticalAlign: "-3px",
+        background: `url("data:image/svg+xml,${encodeURIComponent(
+          ok
+            ? `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-2-5.8l-2.6-2.6L6 13l4 4 8-8-1.4-1.4z' fill='green'/></svg>`
+            : `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M14.59 8L12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z' fill='red'/></svg>`
+        )}") center / 100% no-repeat`,
+      }}
+    />
+  );
+};
+
 const RECORD_PAGE_SIZE = 20;
 
 function formatAuditSize(size: string | number | undefined): string {
@@ -356,6 +379,18 @@ const AuditUpdate: FC = () => {
                     {item.comment}
                   </Typography.Paragraph>
                 ) : null}
+                {Number(item.author_verify_status) > 0 ? (
+                  <Typography.Paragraph
+                    type="tertiary"
+                    style={{ marginBottom: 8 }}
+                  >
+                    {authorVerifyIcon(item.author_verify_status)}
+                    验证作者录像：{item.author_verify_label || "—"}
+                    {item.author_verify_hard || item.author_verify_ending
+                      ? ` · 难度 ${item.author_verify_hard || "—"} · 结局 ${item.author_verify_ending || "—"}`
+                      : ""}
+                  </Typography.Paragraph>
+                ) : null}
                 <div className={styles.actionsRow}>
                   <span>
                     {item.username ?? ""}
@@ -449,6 +484,18 @@ const AuditUpdate: FC = () => {
                       style={{ marginBottom: 8 }}
                     >
                       {item.comment}
+                    </Typography.Paragraph>
+                  ) : null}
+                  {Number(item.author_verify_status) > 0 ? (
+                    <Typography.Paragraph
+                      type="tertiary"
+                      style={{ marginBottom: 8 }}
+                    >
+                      {authorVerifyIcon(item.author_verify_status)}
+                      验证作者录像：{item.author_verify_label || "—"}
+                      {item.author_verify_hard || item.author_verify_ending
+                        ? ` · 难度 ${item.author_verify_hard || "—"} · 结局 ${item.author_verify_ending || "—"}`
+                        : ""}
                     </Typography.Paragraph>
                   ) : null}
                   <div className={styles.actionsRow}>
