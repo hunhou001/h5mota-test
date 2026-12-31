@@ -24,9 +24,11 @@ import {
   fetchTowersByAuthorId,
   fetchUploadTmpTowerZipToH5mota,
 } from "@/services/admin";
-import type { towerInfo } from "@/services/user";
+import { requestGetUserInfo, type towerInfo } from "@/services/user";
+import { ShowMessage } from "@/services/utils";
+import { canPublishAnyTower, type AccessInfo } from "@/utils/adminGate";
 import { formatTime } from "@/utils/formatTime";
-import { FC, useRef, useState } from "react";
+import { FC, useEffect, useRef, useState } from "react";
 import styles from "./addTower.module.less";
 
 /** 勾选区不含「复刻塔」，开启复刻塔时在提交时再拼回 */
@@ -153,6 +155,20 @@ const AddTower: FC = () => {
   const [resolvedAuthorUid, setResolvedAuthorUid] = useState("");
   const [lookupLoading, setLookupLoading] = useState(false);
   const [publishLoading, setPublishLoading] = useState(false);
+  const [lockOwnAuthor, setLockOwnAuthor] = useState(false);
+  const [ownAuthorId, setOwnAuthorId] = useState("");
+  useEffect(() => {
+    void requestGetUserInfo({ message: ShowMessage.None }).then((data) => {
+      if (data.code !== 0 || !data.data) return;
+      const user = data.data as AccessInfo & { id?: string; privileger?: object };
+      const ownOnly = !canPublishAnyTower(user.privileger, user);
+      setLockOwnAuthor(ownOnly);
+      if (ownOnly && user.id) {
+        setOwnAuthorId(String(user.id));
+        formApi.current?.setValue("authorId", String(user.id));
+      }
+    }).catch(() => undefined);
+  }, []);
   const applyJsonPrefill = () => {
     try {
       const obj = JSON.parse(addJson) as Record<string, unknown>;
@@ -462,6 +478,8 @@ const AddTower: FC = () => {
                     noLabel
                     placeholder="作者用户编号（数字 uid）"
                     style={{ width: 220 }}
+                    disabled={lockOwnAuthor}
+                    initValue={lockOwnAuthor ? ownAuthorId : undefined}
                     rules={[
                       {
                         validator: (_rule, val) => {

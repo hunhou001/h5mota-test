@@ -13,7 +13,7 @@ import {
   canEnterAddTower,
   canEnterAdmin,
   canEnterAuditUpdate,
-  isPrivilegerEmpty,
+  type AccessInfo,
 } from "@/utils/adminGate";
 import styles from "./index.module.less";
 
@@ -22,6 +22,8 @@ type AdminSubKey = "addTower" | "auditUpdate";
 interface UserInfo {
   username: string;
   privileger: object;
+  permissions?: string[];
+  roles?: string[];
   id: string;
   avatar: string;
 }
@@ -42,8 +44,9 @@ const App: FC = () => {
 
   const user = userQuery.data ?? null;
   const privileger = user?.privileger;
-  const adminOk = user != null && canEnterAdmin(privileger);
-  const addTowerOk = adminOk && canEnterAddTower(privileger);
+  const access = user as AccessInfo | null;
+  const adminOk = user != null && canEnterAdmin(privileger, access);
+  const addTowerOk = adminOk && canEnterAddTower(privileger, access);
   const auditUpdateOk = adminOk && canEnterAuditUpdate(privileger);
 
   const navKeys = useMemo((): AdminSubKey[] => {
@@ -128,7 +131,7 @@ const App: FC = () => {
     );
   }
 
-  if (isPrivilegerEmpty(privileger)) {
+  if (!canEnterAdmin(privileger, access)) {
     return (
       <>
         <MainHeader />
